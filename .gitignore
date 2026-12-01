@@ -15,6 +15,7 @@ core
 core.*
 
 # IDE / Editor
+.cache/
 .vscode/
 .idea/
 *.swp

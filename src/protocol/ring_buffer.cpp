@@ -1,32 +1,54 @@
 #include "protocol/ring_buffer.hpp"
+#include <cstring>
+#include <algorithm>
 
 namespace gateway {
 
 RingBuffer::RingBuffer(size_t capacity) : buffer_(capacity) {}
 
 size_t RingBuffer::Write(const uint8_t* data, size_t len) {
-    (void)data;
-    (void)len;
-    // TODO (Week 1):
-    // Copy up to min(len, WritableBytes()) bytes starting at write_pos_,
-    // handling wrap-around at buffer_.size() cleanly in at most two memcpy calls.
-    return 0;
+   if (data == nullptr || len == 0 ||size_== Capacity()) {
+        return 0;
+    }
+
+   size_t to_write = std::min(len, WritableBytes());
+
+   size_t size_left = buffer_.size() - write_pos_;
+   if (size_left>= to_write) {
+         std::memcpy(&buffer_[write_pos_], data, to_write);
+    } else {
+         std::memcpy(&buffer_[write_pos_], data, size_left);
+         std::memcpy(&buffer_[0], data + size_left, to_write - size_left);
+   }
+   write_pos_ = (write_pos_ + to_write) % buffer_.size();
+   size_ += to_write;
+   return to_write;
 }
 
 bool RingBuffer::Peek(uint8_t* out, size_t len, size_t offset) const {
-    (void)out;
-    (void)len;
-    (void)offset;
-    // TODO (Week 1):
-    // Verify `offset + len <= size_`, then copy bytes starting from (read_pos_ + offset) % capacity
-    // without modifying read_pos_ or size_.
-    return false;
+    if (offset > size_ || len > size_ - offset) {
+        return false;
+    }
+    if (len == 0) {
+        return true;
+    }
+    if (out == nullptr) {
+        return false;
+    }
+    size_t start = (read_pos_ + offset) % buffer_.size();
+    for (size_t i = 0; i < len; ++i) {
+        out[i] = buffer_[(start + i) % buffer_.size()];
+    }
+    return true;
 }
 
 void RingBuffer::Consume(size_t len) {
-    (void)len;
-    // TODO (Week 1):
-    // Advance read_pos_ by min(len, size_) modulo capacity and decrease size_.
+   size_t to_consume = std::min(len, size_);
+   if (to_consume == 0) {
+       return;
+   }
+   read_pos_ = (read_pos_ + to_consume) % buffer_.size();
+   size_ -= to_consume;
 }
 
 void RingBuffer::Clear() {
