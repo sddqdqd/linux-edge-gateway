@@ -72,3 +72,14 @@ add_executable(test_frame_codec
     src/protocol/frame_codec.cpp
     src/protocol/ring_buffer.cpp
 )
+
+add_executable(test_thread_pool
+    tests/test_thread_pool.cpp
+    src/concurrency/thread_pool.cpp
+)
+target_link_libraries(test_thread_pool PRIVATE Threads::Threads)
+
+add_executable(test_hal_sysfs
+    tests/test_hal_sysfs.cpp
+    src/hal/hal_sysfs.c
+)

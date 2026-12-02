@@ -1,5 +1,6 @@
 # Build outputs
 build/
+build_*/
 build-arm/
 build-x86/
 cmake-build-*/
