@@ -9,11 +9,21 @@
 #include <utility>
 #include <vector>
 
+#include <sys/socket.h>
+#include <fcntl.h>
+#include <arpa/inet.h>   // htons, inet_addr, inet_pton
+#include <netinet/in.h>  // struct sockaddr_in, INADDR_ANY
+#include <sys/socket.h>  // socket, setsockopt, bind, listen, AF_INET, SOCK_STREAM
+#include <sys/epoll.h>  
+#include <sys/eventfd.h> // eventfd
+#include <inttypes.h>
+
 #include "common/config.hpp"
 #include "common/noncopyable.hpp"
 #include "concurrency/thread_pool.hpp"
 #include "net/connection.hpp"
 #include "protocol/frame_codec.hpp"
+#include "hal/hal_device.h"
 
 namespace gateway {
 
@@ -74,6 +84,7 @@ private:
     // 网关运行统计（原子变量，多线程读写无需加锁）
     std::atomic<uint32_t> rx_frames_{0};   // 累计成功接收的合法帧数
     std::atomic<uint32_t> crc_errors_{0};  // 累计检测到的 CRC 校验错误次数
+    std::atomic<uint16_t> active_conns_{0}; // 累计活跃连接数
 };
 
 }  // namespace gateway

@@ -83,3 +83,14 @@ add_executable(test_hal_sysfs
     tests/test_hal_sysfs.cpp
     src/hal/hal_sysfs.c
 )
+
+add_executable(test_reactor_server
+    tests/test_reactor_server.cpp
+    src/net/reactor_server.cpp
+    src/net/connection.cpp
+    src/protocol/frame_codec.cpp
+    src/protocol/ring_buffer.cpp
+    src/concurrency/thread_pool.cpp
+    src/hal/hal_sysfs.c
+)
+target_link_libraries(test_reactor_server PRIVATE Threads::Threads)
