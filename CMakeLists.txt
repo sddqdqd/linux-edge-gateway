@@ -42,11 +42,9 @@ set(GATEWAY_SOURCES
     src/net/reactor_server.cpp
     src/concurrency/thread_pool.cpp
     src/hal/hal_sysfs.c
+    third_party/cjson/cJSON.c
+    third_party/log/log.c
 )
-
-# TODO (第 5 关)：下载 cJSON 和 rxi/log.c 放进 third_party/ 后，取消下方注释或手动加入：
-#     third_party/cjson/cJSON.c
-#     third_party/log/log.c
 
 # 生成最终可执行文件 edge_gateway
 add_executable(edge_gateway ${GATEWAY_SOURCES})
