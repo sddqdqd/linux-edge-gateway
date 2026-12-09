@@ -245,7 +245,11 @@ void ReactorServer::HandleWakeup() {
         auto it = connections_.find(client_fd);
         if (it != connections_.end()) {          // 确认连接还在
             Connection* conn = it->second.get();
-            conn->AppendTxData(std::move(bytes));
+            if (!conn->AppendTxData(std::move(bytes))) {
+            CloseConnection(client_fd);  // 慢消费者积压超限，主动断连防 OOM
+            continue;
+            }
+            
             if (conn->FlushTx()== false) {
                 CloseConnection(client_fd);
                 continue; // 连接已关闭，跳过后续处理

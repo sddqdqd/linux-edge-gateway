@@ -16,10 +16,16 @@ Connection::~Connection() {
     }
 }
 
-void Connection::AppendTxData(std::vector<uint8_t> data) {
-    if (!data.empty()) {
-        tx_queue_.push_back(std::move(data));
+bool Connection::AppendTxData(std::vector<uint8_t> data) {
+    if (data.empty()) {
+        return true;
     }
+    if (tx_bytes_ + data.size() > kMaxTxQueueBytes) {
+        return false;  // 触发高水位保护，拒绝入队
+    }
+    tx_bytes_ += data.size();
+    tx_queue_.push_back(std::move(data));
+    return true;
 }
 
 bool Connection::HasPendingTx() const {
@@ -33,6 +39,7 @@ bool Connection::FlushTx() {
         ssize_t n = ::write(fd_, front.data() + tx_head_offset_, remaining);
         if (n > 0) {
             tx_head_offset_ += static_cast<size_t>(n);
+            tx_bytes_ -= static_cast<size_t>(n);
             if (tx_head_offset_ == front.size()) {
                 // 这一包全发完了，弹出队头，偏移归零，继续发下一包
                 tx_queue_.pop_front();

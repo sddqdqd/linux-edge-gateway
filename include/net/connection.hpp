@@ -32,7 +32,7 @@ public:
     RingBuffer& rx_buffer() { return rx_buffer_; }
 
     // 把准备回复给这个客户端的一帧字节数据，追加到待发送队列末尾
-    void AppendTxData(std::vector<uint8_t> data);
+    bool AppendTxData(std::vector<uint8_t> data);
 
     // 检查是否还有没发完的数据（如果为 true，需要给 epoll 加上 EPOLLOUT 关注可写事件）
     bool HasPendingTx() const;
@@ -49,8 +49,10 @@ public:
 
     // 返回该连接已经有多少秒没有收到任何消息了
     int64_t IdleSeconds() const;
+    static constexpr size_t kMaxTxQueueBytes = 256 * 1024;  // 单连接发送队列上限 256 KB
 
 private:
+    size_t tx_bytes_ = 0;                                 // 当前待发送队列里尚未发出的总字节数
     int fd_;                                              // 客户端对应的 socket fd
     RingBuffer rx_buffer_;                                // 该连接专属的接收环形缓冲区
     std::deque<std::vector<uint8_t>> tx_queue_;           // 待发送数据包队列（双端队列，头删效率高）
